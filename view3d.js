@@ -413,6 +413,9 @@ async function open3D() {
     msg.hidden = true;
   } catch (err) {
     msg.textContent = t('v3dFail');
+    const det = document.createElement('small');
+    det.className = 'det'; det.textContent = String(err && err.message || err).slice(0, 160);
+    msg.appendChild(document.createElement('br')); msg.appendChild(det);
     msg.hidden = false;
   }
 }
