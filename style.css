@@ -270,3 +270,4 @@ body.simulating .fab { display: none !important; }
 .simtag { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; font-weight: 600; color: var(--text); }
 .simtag::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #ffb300; animation: beep .7s ease-in-out infinite alternate; }
 #v3dMsg .det { color: var(--muted); font-size: 12px; }
+.reading-row b, #simg .reading text { direction: ltr; unicode-bidi: isolate; }
