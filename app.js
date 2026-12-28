@@ -628,7 +628,7 @@ function onDown(e) {
 
   if (sim) {
     // En la simulación solo se tocan interruptores, se eligen componentes y se mueve la vista.
-    const c = e.button === 0 ? hitComp(w, touch ? 8 / view.z : 3) : null;
+    const c = e.button === 0 ? (hitComp(w, touch ? 8 / view.z : 3) || hitLabel(w)) : null;
     if (c && c.t === 'btn') { sel = new Set([c.id]); simToggle(c, true); act = { ...base, type: 'simbtn', c }; return; }
     if (c && c.t === 'sw') { sel = new Set([c.id]); simToggle(c); return; }
     if (c) { sel = new Set([c.id]); updProps(); req(); }
