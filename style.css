@@ -224,3 +224,48 @@ dialog td { padding: 4px 6px; vertical-align: middle; }
   #ctxbar { top: 8px; max-width: calc(100% - 16px); overflow-x: auto; }
 }
 
+
+/* Vista 3D */
+#v3d { position: fixed; inset: 0; z-index: 60; background: var(--bg); }
+#v3dCanvas { position: absolute; inset: 0; direction: ltr; }
+#v3dCanvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.v3dbar {
+  position: absolute; top: 10px; inset-inline: 10px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+}
+.v3dbar .btn { background: var(--panel); border-color: var(--line); box-shadow: var(--shadow); height: 40px; }
+.v3dbar .btn.primary { background: var(--acc); color: #fff; border-color: var(--acc); }
+.v3dbar .btn.on { background: var(--acc2); color: var(--acc); }
+.v3dbar .sp { flex: 1; }
+#v3dHint, #v3dMsg {
+  position: absolute; inset-inline: 0; margin: 0 auto; width: fit-content; max-width: calc(100% - 24px);
+  padding: 7px 14px; border-radius: 10px; background: var(--panel); color: var(--muted); box-shadow: var(--shadow); font-size: 13px; text-align: center;
+}
+#v3dHint { bottom: 14px; }
+#v3dMsg { top: 45%; color: var(--text); font-size: 15px; }
+body.v3d-open #ctxbar, body.v3d-open .fab { display: none !important; }
+@media (max-width: 760px) {
+  body.v3d-open #props, body.v3d-open #pal { display: none !important; }
+  .v3dbar .lbl { display: none; }
+}
+
+/* Simulación */
+#simg .flow { stroke: #ffb300; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 3 11; animation: flow 1s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -14; } }
+#simg .glow { filter: blur(9px); pointer-events: none; }
+#simg .spin { animation: spin 1s linear infinite; }
+#simg .spinarc { fill: none; stroke: var(--acc); stroke-width: 2.5; }
+#simg .spinhead { fill: var(--acc); }
+@keyframes spin { to { transform: rotate(360deg); } }
+#simg .beep path { fill: none; stroke: var(--acc); stroke-width: 2; stroke-linecap: round; animation: beep .5s ease-in-out infinite alternate; }
+@keyframes beep { from { opacity: .25; } to { opacity: 1; } }
+#simg .blown path { fill: none; stroke: var(--danger); stroke-width: 3.5; stroke-linecap: round; }
+#simg .reading rect { fill: var(--panel); stroke: var(--acc); stroke-width: 1.5; }
+#simg .reading text { fill: var(--text); font: 700 12px system-ui, Arial, sans-serif; }
+#simg * { pointer-events: none; }
+.reading-row { display: flex; justify-content: space-between; margin: 6px 0; padding: 8px 10px; background: var(--bg); border-radius: 8px; font-variant-numeric: tabular-nums; }
+body.simulating #pal, body.simulating .tools, body.simulating #btnUndo, body.simulating #btnRedo, body.simulating #btnFile { opacity: .4; pointer-events: none; }
+body.simulating .fab { display: none !important; }
+#btnSim.on { background: #ffb300; color: #111; }
+@media (prefers-reduced-motion: reduce) { #simg .flow { stroke-dasharray: none; animation: none; } #simg .spin, #simg .beep path { animation: none; } }
+.simtag { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; font-weight: 600; color: var(--text); }
+.simtag::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #ffb300; animation: beep .7s ease-in-out infinite alternate; }

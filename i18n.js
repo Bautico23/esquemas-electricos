@@ -5,6 +5,14 @@ const LANGS = [['es', 'Español'], ['en', 'English'], ['he', 'עברית']];
 
 const STR = {
   es: {
+    sim: 'Simular', simT: 'Simular el circuito', simStop: 'Detener', simOn: 'Simulando',
+    hSimM: 'Hacé clic en los interruptores y pulsadores para ver pasar la corriente. Esc detiene.', hSimT: 'Tocá los interruptores y pulsadores para ver pasar la corriente.',
+    simInfo: 'Tocá un componente para ver su tensión y su corriente. Es una simulación de corriente continua: el amplificador operacional, los chips, los bloques, el transformador y la fuente alterna no se simulan.',
+    simNot: 'Este componente no se simula.', simOpen: 'Abrir', simClose: 'Cerrar', simHold: 'Mantené apretado el pulsador en el esquema para cerrarlo.',
+    simBlown: 'El fusible se quemó.', simFuse: 'Cambiar el fusible', simVolt: 'Tensión', simCur: 'Corriente',
+    v3d: 'Vista 3D', v3dT: 'Ver el circuito en 3D', back: 'Volver al esquema', names: 'Nombres', home: 'Vista inicial', saveImg: 'Guardar imagen',
+    v3dHint: 'Arrastrá para girar, pellizcá o usá la rueda para acercar.', v3dLoad: 'Armando la vista 3D…',
+    v3dFail: 'No pude cargar la vista 3D. Necesita internet y un navegador con WebGL.',
     app: 'Esquemas eléctricos', untitled: 'Mi esquema', exampleTitle: 'Mi primer circuito', text: 'Texto',
     file: 'Archivo', new: 'Nuevo esquema', open: 'Abrir…', save: 'Guardar en un archivo', png: 'Exportar imagen PNG',
     svg: 'Exportar imagen SVG', bom: 'Lista de materiales (CSV)', print: 'Imprimir', symbols: 'Símbolos:', grid: 'Cuadrícula:',
@@ -57,6 +65,14 @@ const STR = {
   },
 
   en: {
+    sim: 'Simulate', simT: 'Simulate the circuit', simStop: 'Stop', simOn: 'Simulating',
+    hSimM: 'Click the switches and push buttons to see the current flow. Esc stops.', hSimT: 'Tap the switches and push buttons to see the current flow.',
+    simInfo: 'Tap a component to see its voltage and current. This is a DC simulation: the op-amp, chips, blocks, transformer and AC source are not simulated.',
+    simNot: 'This component is not simulated.', simOpen: 'Open', simClose: 'Close', simHold: 'Hold the push button down on the schematic to close it.',
+    simBlown: 'The fuse blew.', simFuse: 'Replace the fuse', simVolt: 'Voltage', simCur: 'Current',
+    v3d: '3D view', v3dT: 'See the circuit in 3D', back: 'Back to the schematic', names: 'Names', home: 'Starting view', saveImg: 'Save image',
+    v3dHint: 'Drag to rotate, pinch or use the wheel to zoom.', v3dLoad: 'Building the 3D view…',
+    v3dFail: 'I couldn’t load the 3D view. It needs internet and a browser with WebGL.',
     app: 'Electrical schematics', untitled: 'My schematic', exampleTitle: 'My first circuit', text: 'Text',
     file: 'File', new: 'New schematic', open: 'Open…', save: 'Save to a file', png: 'Export PNG image',
     svg: 'Export SVG image', bom: 'Bill of materials (CSV)', print: 'Print', symbols: 'Symbols:', grid: 'Grid:',
@@ -110,6 +126,14 @@ const STR = {
   },
 
   he: {
+    sim: 'הדמיה', simT: 'הדמיית המעגל', simStop: 'עצירה', simOn: 'בהדמיה',
+    hSimM: 'לוחצים על המפסקים והלחצנים כדי לראות את הזרם זורם. Esc עוצר.', hSimT: 'נוגעים במפסקים ובלחצנים כדי לראות את הזרם זורם.',
+    simInfo: 'נוגעים ברכיב כדי לראות את המתח והזרם שלו. זו הדמיה של זרם ישר: מגבר השרת, המעגלים המשולבים, הבלוקים, השנאי ומקור החילופין לא נכללים בה.',
+    simNot: 'הרכיב הזה לא נכלל בהדמיה.', simOpen: 'פתיחה', simClose: 'סגירה', simHold: 'לוחצים לחיצה ארוכה על הלחצן בשרטוט כדי לסגור אותו.',
+    simBlown: 'הנתיך נשרף.', simFuse: 'החלפת הנתיך', simVolt: 'מתח', simCur: 'זרם',
+    v3d: 'תצוגת תלת־ממד', v3dT: 'הצגת המעגל בתלת־ממד', back: 'חזרה לשרטוט', names: 'שמות', home: 'תצוגה התחלתית', saveImg: 'שמירת תמונה',
+    v3dHint: 'גוררים כדי לסובב, צובטים או משתמשים בגלגלת כדי להתקרב.', v3dLoad: 'בונה את תצוגת התלת־ממד…',
+    v3dFail: 'לא הצלחתי לטעון את תצוגת התלת־ממד. צריך אינטרנט ודפדפן עם WebGL.',
     app: 'שרטוטים חשמליים', untitled: 'השרטוט שלי', exampleTitle: 'המעגל הראשון שלי', text: 'טקסט',
     file: 'קובץ', new: 'שרטוט חדש', open: 'פתיחה…', save: 'שמירה לקובץ', png: 'ייצוא תמונת PNG',
     svg: 'ייצוא תמונת SVG', bom: 'רשימת רכיבים (CSV)', print: 'הדפסה', symbols: 'סמלים:', grid: 'רשת:',

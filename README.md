@@ -19,6 +19,8 @@ Funciona en la PC y en el celular.
 - **Guardado automático** en el navegador, y **guardar/abrir** archivos `.esquema.json`.
 - **Exportar** a PNG o SVG, imprimir y sacar la **lista de materiales** en CSV.
 - En **español, inglés y hebreo** (con la página de derecha a izquierda en hebreo). El idioma se elige en *Archivo → Idioma*.
+- **Simulación** de corriente continua: tocás interruptores y pulsadores y ves la corriente moverse por los cables, los LED y lámparas se prenden, el motor gira y los medidores muestran su lectura.
+- **Vista 3D** del circuito sobre una placa, que se gira con el dedo o el mouse.
 - Modo claro y oscuro.
 
 ## Cómo usarla
@@ -52,3 +54,5 @@ En el celu, dos dedos hacen zoom y un dedo sobre el fondo mueve la vista.
 - `i18n.js`: los textos en los tres idiomas.
 - `symbols.js`: los símbolos de los componentes (para agregar uno nuevo, se suma acá).
 - `app.js`: el editor.
+- `sim.js`: la simulación.
+- `view3d.js`: la vista 3D (usa three.js desde jsDelivr, hace falta internet).

@@ -20,6 +20,7 @@ let draw = null;                   // cable que se está dibujando
 let placing = null;                // componente que se está por colocar
 let act = null;                    // acción del puntero en curso
 let pinch = null, hover = null, clip = null;
+let sim = null;                    // estado de la simulación (sim.js)
 let labelBoxes = [];
 let idn = 1;
 let showGrid = store.get(LS_GRID) !== '0';
@@ -266,6 +267,7 @@ function compMarkup(c, cls = '') {
       ls.map((l, i) => `<tspan x="${c.x}" dy="${i ? lh : '0.35em'}">${esc(l) || '\u00a0'}</tspan>`).join('') + '</text>';
   }
   const r = c.r || 0, sx = c.f ? -1 : 1;
+  if (sim && (c.t === 'sw' || c.t === 'btn')) c = { ...c, _on: sim.state.on.has(c.id) };
   CT = `scale(${sx} 1) rotate(${-r * 90})`;
   CTB = `scale(${sx} 1) rotate(${r === 2 ? -180 : 0})`;
   const m = `<g class="sym${cls}" transform="translate(${c.x} ${c.y}) rotate(${r * 90}) scale(${sx} 1)">${DEF[c.t].draw(c, doc.style)}</g>`;
@@ -341,6 +343,7 @@ function req() { if (!rq) { rq = true; requestAnimationFrame(() => { rq = false;
 function render() {
   const z = view.z, t = `translate(${view.x} ${view.y}) scale(${z})`;
   world.setAttribute('transform', t);
+  $('#simg').setAttribute('transform', t);
   for (const id of ['#gridSmall', '#gridBig']) {
     const pt = $(id);
     pt.setAttribute('patternTransform', t);
@@ -623,6 +626,16 @@ function onDown(e) {
   const w = toWorld(e.clientX, e.clientY), tol = tolFor(touch);
   const base = { sx: e.clientX, sy: e.clientY, w, touch, moved: false, shift: e.shiftKey || e.ctrlKey || e.metaKey };
 
+  if (sim) {
+    // En la simulación solo se tocan interruptores, se eligen componentes y se mueve la vista.
+    const c = e.button === 0 ? hitComp(w, touch ? 8 / view.z : 3) : null;
+    if (c && c.t === 'btn') { sel = new Set([c.id]); simToggle(c, true); act = { ...base, type: 'simbtn', c }; return; }
+    if (c && c.t === 'sw') { sel = new Set([c.id]); simToggle(c); return; }
+    if (c) { sel = new Set([c.id]); updProps(); req(); }
+    act = { ...base, type: 'pan', vx: view.x, vy: view.y, tapClear: !c };
+    return;
+  }
+
   if (e.button === 2 && draw) { finishWire(); return; }
   if (e.button === 1 || e.button === 2) { act = { ...base, type: 'pan', vx: view.x, vy: view.y }; return; }
 
@@ -737,6 +750,7 @@ function onUp(e) {
   if (pinch) { if (ptrs.size < 2) pinch = null; act = null; return; }
   if (!act) return;
   const a = act; act = null;
+  if (a.type === 'simbtn') { if (sim) simToggle(a.c, false); return; }
   const tol = tolFor(a.touch);
   if (!a.moved) {
     switch (a.type) {
@@ -785,6 +799,11 @@ function doPinch() {
 
 function updHover(w, tol) {
   let h = null, cur = '';
+  if (sim) {
+    const c = hitComp(w, 3);
+    hover = null; svg.style.cursor = c && (c.t === 'sw' || c.t === 'btn') ? 'pointer' : c ? 'help' : '';
+    return;
+  }
   if (draw || tool === 'wire') {
     const pin = hitPin(w, tol);
     h = pin ? { c: pin.c, p: pin.p } : null; cur = 'crosshair';
@@ -815,6 +834,15 @@ document.addEventListener('keydown', e => {
   if (mod && k.toLowerCase() === 's') { e.preventDefault(); saveFile(); return; }
   if (mod && k.toLowerCase() === 'o') { e.preventDefault(); $('#fileInput').click(); return; }
   if (typing) { if (k === 'Escape') e.target.blur(); return; }
+  if (sim) {
+    if (k === 'Escape') stopSim();
+    else if (k === '+' || k === '=') zoomCenter(1.2);
+    else if (k === '-' || k === '_') zoomCenter(1 / 1.2);
+    else if (k === 'f' || k === 'F') fit();
+    if (mod && k.toLowerCase() === 's') return;
+    e.preventDefault();
+    return;
+  }
   if (mod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && k.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
   if (mod && k.toLowerCase() === 'a') { e.preventDefault(); sel = new Set([...doc.comps, ...doc.wires].map(i => i.id)); updProps(); req(); return; }
@@ -938,6 +966,7 @@ function updProps() {
   const items = [...sel].map(findItem).filter(Boolean);
   document.body.classList.toggle('has-sel', items.length > 0);
   let h = '';
+  if (sim && sim.res) { box.innerHTML = simProps(items.find(i => !i.pts)); return; }
   if (!items.length) {
     const nc = doc.comps.filter(c => c.t !== 'text').length;
     h = `<div class="ptitle">${t('schematic')}</div>
@@ -985,6 +1014,8 @@ $('#propsBody').addEventListener('click', e => {
   else if (a === 'mir') mirrorSel();
   else if (a === 'dup') duplicateSel();
   else if (a === 'del') deleteSel();
+  else if (a === 'simsw') { const c = findItem([...sel][0]); if (c && sim) simToggle(c); }
+  else if (a === 'simfuse') { if (sim) simResetFuses(); }
   else if (a === 'lab0') { for (const id of sel) { const c = findItem(id); if (c && c.lo) c.lo = { x: 0, y: 0 }; } commit(); updProps(); req(); }
   else if (a === 'col') {
     for (const id of sel) { const w = findItem(id); if (w && w.pts) { if (b.dataset.v) w.col = b.dataset.v; else delete w.col; } }
@@ -1012,7 +1043,9 @@ $('#propsBody').addEventListener('change', e => {
 function updCtx() {
   const bar = $('#ctxbar');
   let h = '';
-  if (draw) {
+  if (sim) {
+    h = `<span class="simtag">${t('simOn')}</span><button class="btn primary" data-c="simstop">${t('simStop')}</button>`;
+  } else if (draw) {
     h = `<button class="btn" data-c="flip" title="${t('flipT')}">${t('flip')}</button>
       <button class="btn" data-c="cancelw">${t('discard')}</button>
       <button class="btn primary" data-c="finish">${t('finish')}</button>`;
@@ -1035,12 +1068,14 @@ $('#ctxbar').addEventListener('click', e => {
   else if (c === 'pmir') mirrorSel();
   else if (c === 'pput') placeNow(false);
   else if (c === 'pcancel') stopPlacing();
+  else if (c === 'simstop') stopSim();
 });
 
 function updHint() {
   const m = lastTouch ? 'T' : 'M';
   let k;
-  if (draw) k = 'hDraw';
+  if (sim) k = 'hSim';
+  else if (draw) k = 'hDraw';
   else if (placing) k = 'hPlace';
   else if (tool === 'wire') k = 'hWire';
   else if (tool === 'text') k = 'hText';
