@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esquemas eléctricos</title>
+<meta name="description" content="Editor de esquemas eléctricos en el navegador: componentes, cables, etiquetas, guardar y exportar a imagen.">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M18 4 8 18h7l-2 10 10-14h-7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hd">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7"/><path d="M18 4 8 18h7l-2 10 10-14h-7z"/></svg></span>
+    <input id="title" type="text" spellcheck="false" aria-label="Nombre del esquema" maxlength="120">
+  </div>
+
+  <div class="menuwrap">
+    <button id="btnFile" class="btn" aria-haspopup="true" title="Archivo">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lbl">Archivo</span>
+    </button>
+    <div id="fileMenu" class="dropdown" role="menu">
+      <button data-cmd="new">Nuevo esquema</button>
+      <button data-cmd="open">Abrir…</button>
+      <button data-cmd="save">Guardar en un archivo <kbd>Ctrl+S</kbd></button>
+      <hr>
+      <button data-cmd="png">Exportar imagen PNG</button>
+      <button data-cmd="svg">Exportar imagen SVG</button>
+      <button data-cmd="bom">Lista de materiales (CSV)</button>
+      <button data-cmd="print">Imprimir</button>
+      <hr>
+      <button data-cmd="style">Símbolos: <b id="styleName">IEC</b></button>
+      <button data-cmd="grid">Cuadrícula: <b id="gridName">sí</b></button>
+      <button data-cmd="theme">Modo claro / oscuro</button>
+      <button data-cmd="example">Cargar el ejemplo</button>
+      <button data-cmd="help">Ayuda y atajos</button>
+    </div>
+  </div>
+
+  <div class="grp tools" role="toolbar" aria-label="Herramientas">
+    <button class="btn on" data-tool="select" title="Seleccionar y mover (V)">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M6 3l12 8-5.5 1.5L10 18z"/></svg><span class="lbl">Mover</span>
+    </button>
+    <button class="btn" data-tool="wire" title="Dibujar cables (W)">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M5 18h6V7h8"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="7" r="2"/></svg><span class="lbl">Cable</span>
+    </button>
+    <button class="btn" data-tool="text" title="Agregar texto (T)">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span class="lbl">Texto</span>
+    </button>
+  </div>
+
+  <div class="grp">
+    <button id="btnUndo" class="btn" title="Deshacer (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button id="btnRedo" class="btn" title="Rehacer (Ctrl+Y)"><svg class="ic" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  </div>
+
+  <div class="grp zoom">
+    <button id="btnZoomOut" class="btn" title="Alejar (−)"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M16.5 16.5 21 21"/></svg></button>
+    <span id="zoomPct" class="pct">100%</span>
+    <button id="btnZoomIn" class="btn" title="Acercar (+)"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M16.5 16.5 21 21"/></svg></button>
+    <button id="btnFit" class="btn" title="Ver todo el esquema (F)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+
+  <div class="grp end">
+    <button id="btnTheme" class="btn no-mobile" title="Modo claro / oscuro"><svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    <button id="btnHelp" class="btn no-mobile" title="Ayuda y atajos"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6"/></svg></button>
+  </div>
+</header>
+
+<aside id="pal" aria-label="Componentes">
+  <div class="palhead">
+    <input id="palSearch" type="search" placeholder="Buscar componente…" aria-label="Buscar componente">
+    <button id="palClose" class="btn only-mobile" title="Cerrar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div id="palList"></div>
+</aside>
+
+<main id="stage">
+  <svg id="cv" xmlns="http://www.w3.org/2000/svg" aria-label="Lienzo del esquema">
+    <defs>
+      <pattern id="gridSmall" width="20" height="20" patternUnits="userSpaceOnUse">
+        <circle cx="0" cy="0" r="1"/><circle cx="20" cy="0" r="1"/><circle cx="0" cy="20" r="1"/><circle cx="20" cy="20" r="1"/>
+      </pattern>
+      <pattern id="gridBig" width="100" height="100" patternUnits="userSpaceOnUse">
+        <circle cx="0" cy="0" r="1.6"/><circle cx="100" cy="0" r="1.6"/><circle cx="0" cy="100" r="1.6"/><circle cx="100" cy="100" r="1.6"/>
+      </pattern>
+    </defs>
+    <g id="gridRect">
+      <rect width="100%" height="100%" fill="url(#gridSmall)"/>
+      <rect width="100%" height="100%" fill="url(#gridBig)" class="big"/>
+    </g>
+    <g id="world"></g>
+  </svg>
+  <div id="ctxbar" hidden></div>
+  <button id="btnPal" class="fab only-mobile" title="Componentes">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Componentes</span>
+  </button>
+</main>
+
+<aside id="props" aria-label="Propiedades">
+  <div id="propsBody"></div>
+</aside>
+
+<footer id="st">
+  <span id="hint"></span>
+  <span id="coords"></span>
+</footer>
+
+<input id="fileInput" type="file" accept=".json,application/json" hidden>
+
+<dialog id="help">
+  <form method="dialog">
+    <h2>Cómo se usa</h2>
+    <ol>
+      <li><b>Poner un componente:</b> elegilo en la lista y hacé clic (o tocá) en el lienzo. También podés arrastrarlo.</li>
+      <li><b>Conectar:</b> hacé clic en una patita (el puntito azul) y después en otra patita o en un cable. Cada clic en el medio agrega una esquina.</li>
+      <li><b>Editar:</b> tocá un componente para cambiarle el nombre y el valor en el panel de propiedades.</li>
+      <li><b>Mover:</b> arrastrá componentes, tramos de cable o las etiquetas. Los cables conectados se acomodan solos.</li>
+      <li><b>Guardar:</b> el esquema se guarda solo en este navegador. Para pasarlo a otro dispositivo usá <i>Archivo → Guardar en un archivo</i> y después <i>Abrir…</i>.</li>
+    </ol>
+    <h3>Atajos de teclado</h3>
+    <table>
+      <tr><td><kbd>V</kbd></td><td>Mover / seleccionar</td><td><kbd>W</kbd></td><td>Cable</td></tr>
+      <tr><td><kbd>T</kbd></td><td>Texto</td><td><kbd>R</kbd></td><td>Rotar</td></tr>
+      <tr><td><kbd>X</kbd></td><td>Espejar</td><td><kbd>Supr</kbd></td><td>Borrar</td></tr>
+      <tr><td><kbd>Ctrl+D</kbd></td><td>Duplicar</td><td><kbd>Ctrl+C / V</kbd></td><td>Copiar / pegar</td></tr>
+      <tr><td><kbd>Ctrl+Z</kbd></td><td>Deshacer</td><td><kbd>Ctrl+Y</kbd></td><td>Rehacer</td></tr>
+      <tr><td><kbd>Ctrl+A</kbd></td><td>Seleccionar todo</td><td><kbd>Flechas</kbd></td><td>Mover un paso</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Ver todo</td><td><kbd>+ / −</kbd></td><td>Zoom</td></tr>
+      <tr><td><kbd>/</kbd></td><td>Cambiar el codo del cable</td><td><kbd>Esc</kbd></td><td>Terminar / cancelar</td></tr>
+    </table>
+    <p class="muted">Con el mouse: la rueda hace zoom y el botón derecho o la rueda apretada mueven la vista. En el celu: dos dedos para zoom y un dedo sobre el fondo para mover.</p>
+    <div class="right"><button class="btn primary">Entendido</button></div>
+  </form>
+</dialog>
+
+<script src="symbols.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
