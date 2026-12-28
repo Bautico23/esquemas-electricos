@@ -18,6 +18,7 @@ Funciona en la PC y en el celular.
 - **Deshacer y rehacer**, copiar, pegar, duplicar y selección con recuadro.
 - **Guardado automático** en el navegador, y **guardar/abrir** archivos `.esquema.json`.
 - **Exportar** a PNG o SVG, imprimir y sacar la **lista de materiales** en CSV.
+- En **español, inglés y hebreo** (con la página de derecha a izquierda en hebreo). El idioma se elige en *Archivo → Idioma*.
 - Modo claro y oscuro.
 
 ## Cómo usarla
@@ -48,5 +49,6 @@ En el celu, dos dedos hacen zoom y un dedo sobre el fondo mueve la vista.
 
 - `index.html`: la página.
 - `style.css`: el diseño.
+- `i18n.js`: los textos en los tres idiomas.
 - `symbols.js`: los símbolos de los componentes (para agregar uno nuevo, se suma acá).
 - `app.js`: el editor.

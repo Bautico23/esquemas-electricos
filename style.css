@@ -44,8 +44,8 @@ kbd { font: 12px ui-monospace, Consolas, monospace; padding: 1px 5px; border: 1p
 }
 #title:hover { border-color: var(--line); }
 #title:focus { outline: none; border-color: var(--acc); background: var(--panel); }
-.grp { display: flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--line); }
-.grp.end { margin-left: auto; border-left: 0; }
+.grp { display: flex; align-items: center; gap: 2px; padding-inline-start: 8px; border-inline-start: 1px solid var(--line); }
+.grp.end { margin-inline-start: auto; border-inline-start: 0; }
 .btn {
   display: inline-flex; align-items: center; gap: 6px; height: 34px; min-width: 34px; padding: 0 8px;
   border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: pointer; white-space: nowrap;
@@ -60,20 +60,24 @@ kbd { font: 12px ui-monospace, Consolas, monospace; padding: 1px 5px; border: 1p
 
 .menuwrap { position: relative; }
 .dropdown {
-  position: absolute; top: 40px; left: 0; z-index: 30; min-width: 250px; padding: 6px;
+  position: absolute; top: 40px; inset-inline-start: 0; z-index: 30; min-width: 250px; padding: 6px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
   display: none;
 }
 .dropdown.open { display: block; }
 .dropdown button {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%;
-  padding: 8px 10px; border: 0; background: none; border-radius: 6px; text-align: left; cursor: pointer;
+  padding: 8px 10px; border: 0; background: none; border-radius: 6px; text-align: start; cursor: pointer;
 }
 .dropdown button:hover { background: var(--hov); }
+.langrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 4px; padding-inline: 10px 4px; }
+.langs { display: flex; gap: 2px; }
+.dropdown .langs button { width: auto; padding: 6px 9px; border: 1px solid var(--line); }
+.dropdown .langs button.on { background: var(--acc2); color: var(--acc); border-color: var(--acc); }
 .dropdown hr { border: 0; border-top: 1px solid var(--line); margin: 5px 4px; }
 
 /* Paleta */
-#pal { grid-area: pal; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+#pal { grid-area: pal; background: var(--panel); border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
 .palhead { display: flex; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line); }
 #palSearch { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 #palSearch:focus { outline: none; border-color: var(--acc); }
@@ -95,7 +99,7 @@ kbd { font: 12px ui-monospace, Consolas, monospace; padding: 1px 5px; border: 1p
 
 /* Lienzo */
 #stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; background: var(--paper); }
-#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; display: block; }
+#cv { direction: ltr; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; display: block; }
 #gridSmall circle { fill: var(--grid); }
 #gridBig circle { fill: var(--gridb); }
 
@@ -128,7 +132,7 @@ kbd { font: 12px ui-monospace, Consolas, monospace; padding: 1px 5px; border: 1p
 #ctxbar .btn.primary { color: #fff; }
 
 /* Propiedades */
-#props { grid-area: props; background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; min-height: 0; }
+#props { grid-area: props; background: var(--panel); border-inline-start: 1px solid var(--line); overflow-y: auto; min-height: 0; }
 #propsBody { padding: 12px 14px 20px; }
 .ptitle { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; margin: 2px 0 10px; }
 .ptitle svg { width: 44px; height: 28px; }
@@ -167,15 +171,15 @@ dialog {
 dialog::backdrop { background: rgba(0, 0, 0, .35); }
 dialog h2 { margin: 16px 0 8px; font-size: 19px; }
 dialog h3 { margin: 16px 0 6px; font-size: 15px; }
-dialog ol { padding-left: 20px; margin: 0; }
+dialog ol { padding-inline-start: 20px; margin: 0; }
 dialog li { margin: 6px 0; }
 dialog table { border-collapse: collapse; width: 100%; font-size: 13px; }
 dialog td { padding: 4px 6px; vertical-align: middle; }
-.right { text-align: right; margin-top: 10px; }
+.right { text-align: end; margin-top: 10px; }
 
 .only-mobile { display: none !important; }
 .fab {
-  position: absolute; left: 12px; bottom: 12px; z-index: 12; display: flex; align-items: center; gap: 6px;
+  position: absolute; inset-inline-start: 12px; bottom: 12px; z-index: 12; display: flex; align-items: center; gap: 6px;
   height: 46px; padding: 0 16px 0 12px; border: 0; border-radius: 23px; background: var(--acc); color: #fff;
   box-shadow: var(--shadow); font-weight: 600; cursor: pointer;
 }
@@ -192,8 +196,8 @@ dialog td { padding: 4px 6px; vertical-align: middle; }
   #hd { gap: 4px; padding: 5px 6px; }
   .brand { flex: 1 1 auto; }
   .logo { display: none; }
-  .grp { padding-left: 4px; }
-  .grp.end { margin-left: 0; }
+  .grp { padding-inline-start: 4px; }
+  .grp.end { margin-inline-start: 0; }
   .zoom, .lbl, #coords { display: none !important; }
   .btn { min-width: 36px; height: 36px; padding: 0 6px; }
   .dropdown { position: fixed; top: 50px; left: 8px; right: 8px; min-width: 0; }
@@ -201,7 +205,7 @@ dialog td { padding: 4px 6px; vertical-align: middle; }
 
   #pal {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 72dvh;
-    border-right: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: var(--shadow);
+    border-inline-end: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: var(--shadow);
     transform: translateY(105%); transition: transform .2s ease;
   }
   body.pal-open #pal { transform: none; }
@@ -209,7 +213,7 @@ dialog td { padding: 4px 6px; vertical-align: middle; }
 
   #props {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; max-height: 46dvh;
-    border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: var(--shadow);
+    border-inline-start: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: var(--shadow);
     display: none;
   }
   body.has-sel #props { display: block; }

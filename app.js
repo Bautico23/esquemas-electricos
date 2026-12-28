@@ -4,7 +4,7 @@
 const G = 20;                      // paso de la cuadrícula
 const $ = s => document.querySelector(s);
 const svg = $('#cv'), world = $('#world');
-const LS_DOC = 'esquemas.doc', LS_THEME = 'esquemas.tema', LS_GRID = 'esquemas.grilla';
+const LS_DOC = 'esquemas.doc', LS_THEME = 'esquemas.tema', LS_GRID = 'esquemas.grilla', LS_LANG = 'esquemas.idioma';
 // localStorage puede faltar (modo privado, archivos locales en algunos navegadores).
 const store = {
   get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
@@ -38,14 +38,14 @@ const isMobile = () => matchMedia('(max-width: 760px)').matches;
 
 /* ---------- Documento ---------- */
 
-function newDoc() { return { app: 'esquemas-electricos', version: 1, title: 'Mi esquema', style: 'iec', comps: [], wires: [] }; }
+function newDoc() { return { app: 'esquemas-electricos', version: 1, title: t('untitled'), style: 'iec', comps: [], wires: [] }; }
 
-function makeComp(t, x, y, extra = {}) {
-  if (t === 'text') return { id: nid('c'), t, x, y, text: 'Texto', size: 16, ...extra };
-  const d = DEF[t];
+function makeComp(ty, x, y, extra = {}) {
+  if (ty === 'text') return { id: nid('c'), t: ty, x, y, text: t('text'), size: 16, ...extra };
+  const d = DEF[ty];
   return {
-    id: nid('c'), t, x, y, r: 0, f: false,
-    ref: d.ref || nextRef(d.pre), val: d.val || '',
+    id: nid('c'), t: ty, x, y, r: 0, f: false,
+    ref: d.ref || nextRef(d.pre), val: defaultVal(ty) || '',
     sr: d.sr !== false, sv: d.sv !== false, lo: { x: 0, y: 0 }, ...extra,
   };
 }
@@ -59,7 +59,7 @@ function normalize(o) {
       if (!c || (c.t !== 'text' && !DEF[c.t])) continue;
       const n = { id: String(c.id || ''), t: c.t, x: snap(+c.x || 0), y: snap(+c.y || 0) };
       if (c.t === 'text') {
-        n.text = String(c.text ?? 'Texto').slice(0, 500);
+        n.text = String(c.text ?? t('text')).slice(0, 500);
         n.size = clampN(+c.size || 16, 8, 72);
       } else {
         n.r = (((+c.r || 0) % 4) + 4) % 4; n.f = !!c.f;
@@ -87,13 +87,13 @@ function normalize(o) {
 
 function exampleDoc() {
   return normalize({
-    title: 'Mi primer circuito', style: 'iec',
+    title: t('exampleTitle'), style: 'iec',
     comps: [
-      { t: 'text', x: 0, y: -160, text: 'Mi primer circuito', size: 20 },
+      { t: 'text', x: 0, y: -160, text: t('exampleTitle'), size: 20 },
       { t: 'bat', x: -160, y: 0, r: 1, ref: 'B1', val: '9 V' },
       { t: 'sw', x: -60, y: -80, ref: 'S1', val: '' },
       { t: 'res', x: 60, y: -80, ref: 'R1', val: '470 Ω' },
-      { t: 'led', x: 160, y: 0, r: 1, ref: 'LED1', val: 'Rojo' },
+      { t: 'led', x: 160, y: 0, r: 1, ref: 'LED1', val: defaultVal('led') },
     ],
     wires: [
       { pts: [[-160, -40], [-160, -80], [-100, -80]] },
@@ -325,7 +325,7 @@ function overlayMarkup() {
     s += `<circle class="pinh" cx="${cur[0]}" cy="${cur[1]}" r="${pr * 1.4}"/>`;
   }
   if (placing && placing.at) {
-    const g = { t: placing.t, x: placing.at[0], y: placing.at[1], r: placing.r, f: placing.f, ref: '', val: placing.t === 'text' ? '' : DEF[placing.t].val };
+    const g = { t: placing.t, x: placing.at[0], y: placing.at[1], r: placing.r, f: placing.f, ref: '', val: placing.t === 'text' ? '' : defaultVal(placing.t) };
     s += `<g class="ghost">${compMarkup(g)}</g>`;
   }
   if (act && act.type === 'band' && act.moved) {
@@ -850,30 +850,30 @@ document.addEventListener('keydown', e => {
 
 /* ---------- Paleta ---------- */
 
-function iconSvg(t) {
-  if (t === 'text') return '<svg viewBox="-32 -20 64 40"><text x="0" y="0" dy="0.35em" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor">Aa</text></svg>';
-  const d = DEF[t], b = d.bb, pad = 6;
+function iconSvg(ty) {
+  if (ty === 'text') return '<svg viewBox="-32 -20 64 40"><text x="0" y="0" dy="0.35em" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor">Aa</text></svg>';
+  const d = DEF[ty], b = d.bb, pad = 6;
   const w = b[2] - b[0] + pad * 2, h = b[3] - b[1] + pad * 2;
   const s = Math.max(w / 64, h / 40);
   const vw = 64 * s, vh = 40 * s, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   CT = ''; CTB = '';
-  const fake = { t, x: 0, y: 0, r: 0, f: false, val: d.val };
+  const fake = { t: ty, x: 0, y: 0, r: 0, f: false, val: defaultVal(ty) };
   return `<svg viewBox="${r1(cx - vw / 2)} ${r1(cy - vh / 2)} ${r1(vw)} ${r1(vh)}" class="isym"><g class="sym">${d.draw(fake, doc.style)}</g></svg>`;
 }
 
 function buildPalette() {
-  const q = $('#palSearch').value.trim().toLowerCase();
+  const q = $('#palSearch').value.trim();
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let h = '';
-  for (const [cat, name] of CATS) {
-    const list = PALETTE.filter(t => DEF[t].cat === cat).concat(cat === 'oth' ? ['text'] : [])
-      .filter(t => !q || norm(t === 'text' ? 'texto' : DEF[t].n).includes(norm(q)));
+  for (const [cat] of CATS) {
+    const list = PALETTE.filter(ty => DEF[ty].cat === cat).concat(cat === 'oth' ? ['text'] : [])
+      .filter(ty => !q || norm(compName(ty)).includes(norm(q)) || (ty !== 'text' && norm(DEF[ty].n).includes(norm(q))));
     if (!list.length) continue;
-    h += `<div class="cat">${name}</div><div class="items">`;
-    for (const t of list) h += `<button class="item" data-t="${t}" title="${esc(t === 'text' ? 'Texto' : DEF[t].n)}">${iconSvg(t)}<span>${esc(t === 'text' ? 'Texto' : DEF[t].n)}</span></button>`;
+    h += `<div class="cat">${esc(t('cats')[cat])}</div><div class="items">`;
+    for (const ty of list) h += `<button class="item" data-t="${ty}" title="${esc(compName(ty))}">${iconSvg(ty)}<span>${esc(compName(ty))}</span></button>`;
     h += '</div>';
   }
-  $('#palList').innerHTML = h || '<p class="muted" style="padding:8px">No encontré ese componente.</p>';
+  $('#palList').innerHTML = h || `<p class="muted" style="padding:8px">${esc(t('notFound'))}</p>`;
   markPalette();
 }
 function markPalette() {
@@ -922,14 +922,14 @@ const ICONS = {
   dup: '<svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
   del: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
 };
-const WIRE_COLS = [['', 'Normal'], ['#d93025', 'Rojo'], ['#1a73e8', 'Azul'], ['#188038', 'Verde'], ['#e37400', 'Naranja'], ['#b3a000', 'Amarillo'], ['#8e24aa', 'Violeta']];
+const WIRE_COLS = ['', '#d93025', '#1a73e8', '#188038', '#e37400', '#b3a000', '#8e24aa'];
 
 function actionsRow(opts = {}) {
   let h = '<div class="row">';
-  if (opts.rot !== false) h += `<button class="btn" data-act="rot" title="Rotar (R)">${ICONS.rot}<span>Rotar</span></button>`;
-  if (opts.mir !== false) h += `<button class="btn" data-act="mir" title="Espejar (X)">${ICONS.mir}<span>Espejar</span></button>`;
-  h += `<button class="btn" data-act="dup" title="Duplicar (Ctrl+D)">${ICONS.dup}<span>Duplicar</span></button>`;
-  h += `<button class="btn danger" data-act="del" title="Borrar (Supr)">${ICONS.del}<span>Borrar</span></button>`;
+  if (opts.rot !== false) h += `<button class="btn" data-act="rot" title="${t('rotT')}">${ICONS.rot}<span>${t('rot')}</span></button>`;
+  if (opts.mir !== false) h += `<button class="btn" data-act="mir" title="${t('mirT')}">${ICONS.mir}<span>${t('mir')}</span></button>`;
+  h += `<button class="btn" data-act="dup" title="${t('dupT')}">${ICONS.dup}<span>${t('dup')}</span></button>`;
+  h += `<button class="btn danger" data-act="del" title="${t('delT')}">${ICONS.del}<span>${t('del')}</span></button>`;
   return h + '</div>';
 }
 
@@ -940,45 +940,40 @@ function updProps() {
   let h = '';
   if (!items.length) {
     const nc = doc.comps.filter(c => c.t !== 'text').length;
-    h = `<div class="ptitle">Esquema</div>
-      <p class="muted">${nc} ${nc === 1 ? 'componente' : 'componentes'} · ${doc.wires.length} ${doc.wires.length === 1 ? 'cable' : 'cables'}</p>
-      <label class="field"><span>Estilo de símbolos</span><select data-doc="style">
-        <option value="iec"${doc.style === 'iec' ? ' selected' : ''}>IEC (europeo, resistencia rectangular)</option>
-        <option value="ansi"${doc.style === 'ansi' ? ' selected' : ''}>ANSI (americano, resistencia en zigzag)</option>
+    h = `<div class="ptitle">${t('schematic')}</div>
+      <p class="muted">${t('nComps', nc)} · ${t('nWires', doc.wires.length)}</p>
+      <label class="field"><span>${t('symStyle')}</span><select data-doc="style">
+        <option value="iec"${doc.style === 'iec' ? ' selected' : ''}>${t('iec')}</option>
+        <option value="ansi"${doc.style === 'ansi' ? ' selected' : ''}>${t('ansi')}</option>
       </select></label>
-      <label class="chk"><input type="checkbox" data-set="grid"${showGrid ? ' checked' : ''}> Mostrar cuadrícula</label>
-      <div class="tips">
-        <p><b>Para empezar:</b> elegí un componente de la lista y hacé clic en el lienzo.</p>
-        <p><b>Para conectar:</b> hacé clic en una patita y después en otra. Los clics en el medio son esquinas.</p>
-        <p><b>Para editar:</b> tocá un componente y cambiá su nombre o valor acá.</p>
-        <p>Se guarda solo en este navegador. Usá <i>Archivo → Guardar</i> para tener una copia.</p>
-      </div>`;
+      <label class="chk"><input type="checkbox" data-set="grid"${showGrid ? ' checked' : ''}> ${t('showGrid')}</label>
+      <div class="tips">${t('tips')}</div>`;
   } else if (items.length === 1 && items[0].pts) {
-    const w = items[0];
-    h = `<div class="ptitle">Cable</div>${actionsRow({ rot: false, mir: false })}
-      <div class="field"><span>Color</span><div class="swatches">` +
-      WIRE_COLS.map(([v, n]) => `<button class="sw${(w.col || '') === v ? ' on' : ''}" data-act="col" data-v="${v}" title="${n}" style="background:${v || 'var(--ink)'}"></button>`).join('') +
-      `</div></div><p class="muted">${w.pts.length - 1} ${w.pts.length === 2 ? 'tramo' : 'tramos'}. Arrastrá un tramo para correrlo o un extremo suelto para estirarlo.</p>`;
+    const w = items[0], names = t('cols');
+    h = `<div class="ptitle">${t('wire')}</div>${actionsRow({ rot: false, mir: false })}
+      <div class="field"><span>${t('color')}</span><div class="swatches">` +
+      WIRE_COLS.map((v, i) => `<button class="sw${(w.col || '') === v ? ' on' : ''}" data-act="col" data-v="${v}" title="${esc(names[i])}" style="background:${v || 'var(--ink)'}"></button>`).join('') +
+      `</div></div><p class="muted">${esc(t('segs', w.pts.length - 1))}</p>`;
   } else if (items.length === 1 && items[0].t === 'text') {
     const c = items[0];
-    h = `<div class="ptitle">Texto</div>${actionsRow({ rot: false, mir: false })}
-      <label class="field"><span>Texto</span><textarea data-f="text" rows="3">${esc(c.text)}</textarea></label>
-      <label class="field"><span>Tamaño</span><select data-f="size">` +
+    h = `<div class="ptitle">${t('text')}</div>${actionsRow({ rot: false, mir: false })}
+      <label class="field"><span>${t('text')}</span><textarea data-f="text" rows="3" dir="auto">${esc(c.text)}</textarea></label>
+      <label class="field"><span>${t('size')}</span><select data-f="size">` +
       [10, 12, 14, 16, 20, 24, 32, 40, 56].map(s => `<option value="${s}"${+c.size === s ? ' selected' : ''}>${s}</option>`).join('') +
       '</select></label>';
   } else if (items.length === 1) {
-    const c = items[0], d = DEF[c.t];
-    h = `<div class="ptitle">${iconSvg(c.t)}<span>${esc(d.n)}</span></div>${actionsRow()}
-      <label class="field"><span>Nombre</span><input type="text" data-f="ref" value="${esc(c.ref)}" maxlength="40"></label>
-      <label class="field"><span>${d.inner ? 'Texto adentro' : 'Valor'}</span><input type="text" data-f="val" value="${esc(c.val)}" maxlength="60"${d.sug ? ` list="sug-${c.t}"` : ''}></label>` +
-      (d.sug ? `<datalist id="sug-${c.t}">${d.sug.map(s => `<option value="${esc(s)}">`).join('')}</datalist>` : '') +
-      `<label class="chk"><input type="checkbox" data-f="sr"${c.sr ? ' checked' : ''}> Mostrar el nombre</label>` +
-      (d.inner ? '' : `<label class="chk"><input type="checkbox" data-f="sv"${c.sv ? ' checked' : ''}> Mostrar el valor</label>`) +
-      ((c.lo && (c.lo.x || c.lo.y)) ? '<div class="row"><button class="btn" data-act="lab0">Volver la etiqueta a su lugar</button></div>' : '') +
-      `<p class="pins">Patitas: ${d.pins.map(p => esc(p[2])).join(' · ')}</p>`;
+    const c = items[0], d = DEF[c.t], sug = suggestions(c.t);
+    h = `<div class="ptitle">${iconSvg(c.t)}<span>${esc(compName(c.t))}</span></div>${actionsRow()}
+      <label class="field"><span>${t('name')}</span><input type="text" dir="auto" data-f="ref" value="${esc(c.ref)}" maxlength="40"></label>
+      <label class="field"><span>${d.inner ? t('inner') : t('value')}</span><input type="text" dir="auto" data-f="val" value="${esc(c.val)}" maxlength="60"${sug ? ` list="sug-${c.t}"` : ''}></label>` +
+      (sug ? `<datalist id="sug-${c.t}">${sug.map(s => `<option value="${esc(s)}">`).join('')}</datalist>` : '') +
+      `<label class="chk"><input type="checkbox" data-f="sr"${c.sr ? ' checked' : ''}> ${t('showName')}</label>` +
+      (d.inner ? '' : `<label class="chk"><input type="checkbox" data-f="sv"${c.sv ? ' checked' : ''}> ${t('showValue')}</label>`) +
+      ((c.lo && (c.lo.x || c.lo.y)) ? `<div class="row"><button class="btn" data-act="lab0">${t('labelBack')}</button></div>` : '') +
+      `<p class="pins">${t('pins')}: ${d.pins.map(p => esc(pinName(p[2]))).join(' · ')}</p>`;
   } else {
-    h = `<div class="ptitle">${items.length} elementos</div>${actionsRow()}
-      <p class="muted">Arrastrá cualquiera de ellos para mover todo junto.</p>`;
+    h = `<div class="ptitle">${esc(t('nItems', items.length))}</div>${actionsRow()}
+      <p class="muted">${t('multiHint')}</p>`;
   }
   box.innerHTML = h;
 }
@@ -1018,14 +1013,14 @@ function updCtx() {
   const bar = $('#ctxbar');
   let h = '';
   if (draw) {
-    h = `<button class="btn" data-c="flip" title="Cambiar el codo (/)">Cambiar codo</button>
-      <button class="btn" data-c="cancelw">Descartar</button>
-      <button class="btn primary" data-c="finish">Terminar cable</button>`;
+    h = `<button class="btn" data-c="flip" title="${t('flipT')}">${t('flip')}</button>
+      <button class="btn" data-c="cancelw">${t('discard')}</button>
+      <button class="btn primary" data-c="finish">${t('finish')}</button>`;
   } else if (placing) {
-    h = `<button class="btn" data-c="prot">${ICONS.rot}<span>Rotar</span></button>` +
-      `<button class="btn" data-c="pmir">${ICONS.mir}<span>Espejar</span></button>` +
-      (lastTouch && placing.at ? '<button class="btn primary" data-c="pput">Poner acá</button>' : '') +
-      '<button class="btn" data-c="pcancel">Cancelar</button>';
+    h = `<button class="btn" data-c="prot">${ICONS.rot}<span>${t('rot')}</span></button>` +
+      `<button class="btn" data-c="pmir">${ICONS.mir}<span>${t('mir')}</span></button>` +
+      (lastTouch && placing.at ? `<button class="btn primary" data-c="pput">${t('putHere')}</button>` : '') +
+      `<button class="btn" data-c="pcancel">${t('cancel')}</button>`;
   }
   if (bar.dataset.h !== h) { bar.innerHTML = h; bar.dataset.h = h; }
   bar.hidden = !h;
@@ -1043,20 +1038,21 @@ $('#ctxbar').addEventListener('click', e => {
 });
 
 function updHint() {
-  let t;
-  const tap = lastTouch ? 'Tocá' : 'Hacé clic';
-  if (draw) t = `${tap} para agregar esquinas. Terminá en una patita o en otro cable${lastTouch ? '' : ', o con doble clic o Esc'}.`;
-  else if (placing) t = lastTouch ? 'Tocá o arrastrá en el lienzo para elegir el lugar.' : 'Hacé clic donde quieras ponerlo. R rota, X espeja, Esc cancela, Mayús pone varios.';
-  else if (tool === 'wire') t = `${tap} en cualquier punto o patita para empezar un cable.`;
-  else if (tool === 'text') t = `${tap} donde quieras poner el texto.`;
-  else if (sel.size) t = lastTouch ? 'Arrastrá para mover. Las acciones están en el panel de abajo.' : 'Arrastrá para mover. R rota, X espeja, Supr borra, Ctrl+D duplica.';
-  else t = lastTouch ? 'Tocá «Componentes» para agregar uno. Tocá una patita para empezar un cable.' : 'Elegí un componente a la izquierda. Hacé clic en una patita para empezar un cable.';
-  const el = $('#hint'); if (el.textContent !== t) el.textContent = t;
+  const m = lastTouch ? 'T' : 'M';
+  let k;
+  if (draw) k = 'hDraw';
+  else if (placing) k = 'hPlace';
+  else if (tool === 'wire') k = 'hWire';
+  else if (tool === 'text') k = 'hText';
+  else if (sel.size) k = 'hSel';
+  else k = 'hIdle';
+  const txt = t(k + m), el = $('#hint');
+  if (el.textContent !== txt) el.textContent = txt;
 }
 
 /* ---------- Archivo: guardar, abrir, exportar ---------- */
 
-function fileBase() { return (doc.title || 'esquema').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 80) || 'esquema'; }
+function fileBase() { return (doc.title || t('untitled')).replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 80) || 'esquema'; }
 function download(blob, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
@@ -1065,7 +1061,7 @@ function download(blob, name) {
 }
 function saveFile() {
   download(new Blob([JSON.stringify(doc, null, 1)], { type: 'application/json' }), fileBase() + '.esquema.json');
-  toast('Guardé el archivo ' + fileBase() + '.esquema.json');
+  toast(t('saved', fileBase() + '.esquema.json'));
 }
 $('#fileInput').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = '';
@@ -1075,9 +1071,9 @@ $('#fileInput').addEventListener('change', async e => {
     if (!o || !Array.isArray(o.comps) || !Array.isArray(o.wires)) throw new Error('formato');
     doc = normalize(o); sel.clear(); draw = null; placing = null;
     resetHistory(); syncTitle(); syncMenu(); buildPalette(); updProps(); fit();
-    toast('Abrí ' + f.name);
+    toast(t('opened', f.name));
   } catch (err) {
-    alert('No pude abrir ese archivo. Tiene que ser un esquema guardado con esta página (.json).');
+    alert(t('openFail'));
   }
 });
 
@@ -1114,7 +1110,7 @@ function exportPNG() {
     URL.revokeObjectURL(url);
     cv.toBlob(b => download(b, fileBase() + '.png'), 'image/png');
   };
-  img.onerror = () => { URL.revokeObjectURL(url); alert('No pude armar la imagen.'); };
+  img.onerror = () => { URL.revokeObjectURL(url); alert(t('imgFail')); };
   img.src = url;
 }
 function exportBOM() {
@@ -1122,16 +1118,16 @@ function exportBOM() {
   for (const c of doc.comps) {
     if (c.t === 'text' || c.t === 'gnd' || c.t === 'vcc') continue;
     const k = c.t + '\u0000' + (c.val || '');
-    if (!groups.has(k)) groups.set(k, { n: DEF[c.t].n, val: c.val || '', refs: [] });
+    if (!groups.has(k)) groups.set(k, { n: compName(c.t), val: c.val || '', refs: [] });
     groups.get(k).refs.push(c.ref || '?');
   }
   const q = s => '"' + String(s).replace(/"/g, '""') + '"';
-  const rows = [['Cantidad', 'Componente', 'Valor', 'Nombres'].map(q).join(',')];
-  const nat = (a, b) => a.localeCompare(b, 'es', { numeric: true });
+  const rows = [t('bomHead').map(q).join(',')];
+  const nat = (a, b) => a.localeCompare(b, LANG, { numeric: true });
   [...groups.values()].sort((a, b) => nat(a.refs[0], b.refs[0])).forEach(g =>
     rows.push([g.refs.length, q(g.n), q(g.val), q(g.refs.sort(nat).join(' '))].join(',')));
-  if (rows.length === 1) { alert('Todavía no hay componentes en el esquema.'); return; }
-  download(new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv' }), fileBase() + ' - materiales.csv');
+  if (rows.length === 1) { alert(t('bomEmpty')); return; }
+  download(new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv' }), fileBase() + ' - ' + t('bomFile') + '.csv');
 }
 function printDoc() {
   const s = exportSVGString();
@@ -1162,7 +1158,7 @@ $('#fileMenu').addEventListener('click', e => {
   const c = b.dataset.cmd;
   if (c !== 'style' && c !== 'grid') closeMenus();
   if (c === 'new') {
-    if ((doc.comps.length || doc.wires.length) && !confirm('¿Empezar un esquema nuevo? El actual se borra de esta página (guardalo antes si lo querés).')) return;
+    if ((doc.comps.length || doc.wires.length) && !confirm(t('confirmNew'))) return;
     const st = doc.style; doc = newDoc(); doc.style = st; idn = 1; sel.clear(); draw = null; placing = null;
     resetHistory(); syncTitle(); updProps(); view = { x: svgRect().width / 2, y: svgRect().height / 2, z: 1 }; req();
   } else if (c === 'open') $('#fileInput').click();
@@ -1176,14 +1172,14 @@ $('#fileMenu').addEventListener('click', e => {
   else if (c === 'help') $('#help').showModal();
   else if (c === 'theme') toggleTheme();
   else if (c === 'example') {
-    if ((doc.comps.length || doc.wires.length) && !confirm('¿Cargar el ejemplo? Reemplaza el esquema actual (podés deshacerlo).')) return;
+    if ((doc.comps.length || doc.wires.length) && !confirm(t('confirmEx'))) return;
     doc = exampleDoc(); sel.clear(); commit(); syncTitle(); updProps(); fit();
   }
 });
 function setGrid(v) { showGrid = v; store.set(LS_GRID, v ? '1' : '0'); syncMenu(); updProps(); req(); }
-function syncMenu() { $('#styleName').textContent = doc.style === 'ansi' ? 'ANSI' : 'IEC'; $('#gridName').textContent = showGrid ? 'sí' : 'no'; }
-function syncTitle() { $('#title').value = doc.title; document.title = (doc.title ? doc.title + ' · ' : '') + 'Esquemas eléctricos'; }
-$('#title').addEventListener('input', e => { doc.title = e.target.value; document.title = (doc.title ? doc.title + ' · ' : '') + 'Esquemas eléctricos'; });
+function syncMenu() { $('#styleName').textContent = doc.style === 'ansi' ? 'ANSI' : 'IEC'; $('#gridName').textContent = showGrid ? t('yes') : t('no'); }
+function syncTitle() { $('#title').value = doc.title; document.title = (doc.title ? doc.title + ' · ' : '') + t('app'); }
+$('#title').addEventListener('input', e => { doc.title = e.target.value; document.title = (doc.title ? doc.title + ' · ' : '') + t('app'); });
 $('#title').addEventListener('change', commit);
 $('#title').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 
@@ -1205,9 +1201,43 @@ function toggleTheme() {
 }
 $('#btnTheme').addEventListener('click', toggleTheme);
 
+/* ---------- Idioma ---------- */
+
+function detectLang() {
+  const saved = store.get(LS_LANG);
+  if (STR[saved]) return saved;
+  const nav = (navigator.languages || [navigator.language || 'es']).map(l => String(l).slice(0, 2).toLowerCase());
+  for (const l of nav) { if (l === 'iw') return 'he'; if (STR[l]) return l; }
+  return 'es';
+}
+function applyLang(l) {
+  LANG = STR[l] ? l : 'es';
+  const root = document.documentElement;
+  root.lang = LANG; root.dir = LANG === 'he' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); el.setAttribute('aria-label', t(el.dataset.i18nPh)); });
+  const keys = t('keys');
+  let rows = '';
+  for (let i = 0; i < keys.length; i += 2) {
+    rows += '<tr>' + [keys[i], keys[i + 1]].filter(Boolean).map(([k, d]) => `<td><kbd>${esc(k)}</kbd></td><td>${esc(d)}</td>`).join('') + '</tr>';
+  }
+  $('#helpBody').innerHTML = `<h2>${esc(t('helpTitle'))}</h2><ol>${t('helpSteps').map(x => `<li>${x}</li>`).join('')}</ol>` +
+    `<h3>${esc(t('keysTitle'))}</h3><table>${rows}</table><p class="muted">${esc(t('helpFoot'))}</p>`;
+  $('#langs').innerHTML = LANGS.map(([k, n]) => `<button data-lang="${k}" lang="${k}" class="${k === LANG ? 'on' : ''}">${n}</button>`).join('');
+  if (doc) { buildPalette(); updProps(); syncMenu(); syncTitle(); updHint(); req(); }
+}
+$('#langs').addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]'); if (!b) return;
+  e.stopPropagation();
+  store.set(LS_LANG, b.dataset.lang); applyLang(b.dataset.lang);
+});
+
 /* ---------- Inicio ---------- */
 
 (function init() {
+  applyLang(detectLang());
   applyTheme(store.get(LS_THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   let loaded = null;
   try { const s = store.get(LS_DOC); if (s) loaded = normalize(JSON.parse(s)); } catch (e) { loaded = null; }
